@@ -37,6 +37,7 @@ The firmware has been tested with various tools and libraries:
   - [lxi-tools](https://github.com/lxi-tools/lxi-tools)
   - [EEZ Studio](https://www.envox.eu/studio/studio-introduction/)
   - [PyVISA](https://pyvisa.readthedocs.io/)
+  - [SmuView](https://github.com/knarfS/smuview) (via `libsigrok` `scpi-pps`)
 
 ## Features
 
@@ -306,6 +307,36 @@ to set the voltage to 3.3V
 
 A description of the implemented commands is
 available in [SCPI_COMMANDS.md](SCPI_COMMANDS.md).
+
+## Using SmuView over WiFi
+
+[SmuView](https://github.com/knarfS/smuview) can control and log Riden `RD60xx` power supplies over WiFi using `libsigrok`'s **`scpi-pps`** driver (requires a `libsigrok` build with Riden `scpi-pps` support).
+
+> **Note:** Do **not** select `RDTech RD (rdtech-rd)` in SmuView when connecting over WiFi — `rdtech-rd` speaks binary Modbus RTU (for USB-Serial), whereas the dongle's SCPI port (`5025`) expects text SCPI commands.
+
+### Connect via the SmuView GUI
+
+1. Open **Connect to Device**.
+2. **Step 1 (Choose the driver)**: Select **`SCPI PPS (scpi-pps)`**.
+3. **Step 2 (Choose the interface)**: Select **`TCP/IP`**, enter:
+   - **Host**: `<ip address>` (or `RDxxxx-ssssssss.local`)
+   - **Port**: `5025`
+   - **Protocol**: **`Raw TCP`** *(on Linux/macOS with `libtirpc`, **`VXI`** on port `9010` also works)*
+4. **Step 3**: Click **Scan for devices using driver above**, then select your **`Riden RD60xx`** device and click **OK**.
+
+### Connect directly from the command line
+
+```bash
+smuview -D -d scpi-pps:conn=tcp-raw/<ip address>/5025
+```
+
+Or with `sigrok-cli`:
+
+```bash
+sigrok-cli --driver scpi-pps:conn=tcp-raw/<ip address>/5025 --scan
+```
+
+> Only one SCPI RAW client can be connected to the dongle at a time. If a scan fails or hangs, check the **Connected Clients** table on the dongle's Home page and disconnect any stale SCPI client.
 
 ## The web interface
 
